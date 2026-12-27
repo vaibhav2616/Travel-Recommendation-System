@@ -316,7 +316,12 @@ body {
   margin-top: 1.75rem;
   overflow-x: auto;
   padding-bottom: 0.5rem;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.corridor-scroller::-webkit-scrollbar {
+  display: none;
 }
 
 .corridor-badge {
@@ -638,6 +643,7 @@ body {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--shadow-moody);
+  scroll-margin-top: 85px;
 }
 
 .dest-banner-media {
@@ -805,6 +811,7 @@ body {
   border-radius: 18px;
   padding: 2rem;
   box-shadow: var(--shadow-moody);
+  scroll-margin-top: 85px;
 }
 
 .module-header {

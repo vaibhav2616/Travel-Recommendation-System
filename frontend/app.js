@@ -475,7 +475,8 @@ class RouteWeatherSimulator {
       } else if (cp.condition === "fog" || cp.condition === "cloudy") {
         weatherEngineInstance.setSeason("autumn");
       } else {
-        weatherEngineInstance.setSeason("summer");
+        // For clear weather, keep the selected season dynamics rather than forcing summer
+        weatherEngineInstance.setSeason(state.currentSeason || "summer");
       }
     }
   }
@@ -959,6 +960,20 @@ function setupEventListeners() {
       document.querySelectorAll(".season-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const season = btn.dataset.season;
+      state.currentSeason = season;
+
+      // Auto-couple travel month in Route Simulator
+      const seasonMonthMap = {
+        winter: "1",   // January (Winter Snow / Plains Fog)
+        summer: "5",   // May (Peak Summer Plains)
+        monsoon: "7",  // July (Monsoon / Ghat Rain)
+        autumn: "10"   // October (Golden Autumn)
+      };
+      const monthSelect = document.getElementById("simMonthSelect");
+      if (monthSelect && seasonMonthMap[season]) {
+        monthSelect.value = seasonMonthMap[season];
+      }
+
       weatherEngineInstance.setSeason(season);
       triggerRecommendationFetch();
     });
@@ -1222,6 +1237,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   weatherEngineInstance = new WeatherCanvas("weatherCanvas");
   soundEngineInstance = new SoundscapeEngine();
   routeSimulatorInstance = new RouteWeatherSimulator();
+
+  window.weatherEngineInstance = weatherEngineInstance;
+  window.soundEngineInstance = soundEngineInstance;
+  window.routeSimulatorInstance = routeSimulatorInstance;
 
   setupEventListeners();
 
