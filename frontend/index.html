@@ -82,6 +82,33 @@
       <div class="corridor-scroller" id="corridorBadges">
         <!-- Rendered dynamically -->
       </div>
+
+      <!-- Live Real-Time Telemetry Strip -->
+      <div class="live-telemetry-strip" id="liveTelemetryStrip">
+        <div class="telemetry-item">
+          <span class="live-dot" id="liveWeatherDot"></span>
+          <span class="telemetry-label">LIVE DEST WEATHER</span>
+          <strong class="telemetry-val" id="liveWeatherSummary">Syncing Open-Meteo...</strong>
+        </div>
+        <div class="telemetry-divider"></div>
+        <div class="telemetry-item">
+          <i class="fa-solid fa-wind"></i>
+          <span class="telemetry-label">HUMIDITY / WIND</span>
+          <strong class="telemetry-val" id="liveWeatherMetrics">--% • -- km/h</strong>
+        </div>
+        <div class="telemetry-divider"></div>
+        <div class="telemetry-item">
+          <i class="fa-solid fa-clock"></i>
+          <span class="telemetry-label">INDIA TIME (IST)</span>
+          <strong class="telemetry-val" id="liveIstClock">--:--:-- IST</strong>
+        </div>
+        <div class="telemetry-divider"></div>
+        <div class="telemetry-item">
+          <i class="fa-solid fa-users"></i>
+          <span class="telemetry-label">TRIP GROUP</span>
+          <strong class="telemetry-val" id="liveGroupBadge">2 Travelers • Comfort</strong>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -161,6 +188,35 @@
             <option value="train_vande_bharat">🚄 Vande Bharat / Superfast Express</option>
             <option value="flight">✈️ Flight + Mountain / Coastal Cab</option>
           </select>
+        </div>
+
+        <!-- Number of People Going -->
+        <div class="filter-item">
+          <label><i class="fa-solid fa-user-group"></i> Travelers Going</label>
+          <div class="stepper-control">
+            <button type="button" class="stepper-btn" id="peopleMinusBtn" aria-label="Decrease travelers">−</button>
+            <input type="number" id="numPeopleInput" class="stepper-input" value="2" min="1" max="20">
+            <button type="button" class="stepper-btn" id="peoplePlusBtn" aria-label="Increase travelers">+</button>
+          </div>
+        </div>
+
+        <!-- Expense Type / Budget Aim -->
+        <div class="filter-item">
+          <label><i class="fa-solid fa-wallet"></i> Expense Type / Aim</label>
+          <select id="expenseTypeSelect" class="styled-select">
+            <option value="shoestring">🎒 Shoestring (Ultra-Budget)</option>
+            <option value="budget">₹ Budget Backpacker</option>
+            <option value="moderate">⚖️ Moderate Value</option>
+            <option value="comfort" selected>🏨 Comfort / Heritage Explorer</option>
+            <option value="luxury">✨ Luxury Boutique</option>
+            <option value="ultra_luxury">👑 Royal Ultra-Luxury</option>
+          </select>
+        </div>
+
+        <!-- Target Total Group Budget (Optional) -->
+        <div class="filter-item">
+          <label><i class="fa-solid fa-indian-rupee-sign"></i> Target Group Budget (₹)</label>
+          <input type="number" id="targetBudgetInput" class="styled-input" placeholder="e.g. 40000 (optional)" min="1000" step="1000">
         </div>
 
         <!-- Duration & Pace Slider -->

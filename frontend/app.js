@@ -649,6 +649,23 @@ function renderTripPlan(data) {
   // 3. Tiered Packages Switcher
   renderPackages(data.packages, data.active_package_id);
 
+  // 3b. Live Telemetry Strip (Real-Time Open-Meteo Weather)
+  if (data.live_weather) {
+    const lw = data.live_weather;
+    const summaryEl = document.getElementById("liveWeatherSummary");
+    const metricsEl = document.getElementById("liveWeatherMetrics");
+    const dotEl = document.getElementById("liveWeatherDot");
+    if (summaryEl) {
+      summaryEl.textContent = `${lw.emoji || "🌤️"} ${lw.temperature_c}°C • ${lw.condition_text} (${lw.location})`;
+    }
+    if (metricsEl) {
+      metricsEl.textContent = `${lw.humidity_pct}% Humidity • ${lw.wind_kmh} km/h Wind`;
+    }
+    if (dotEl) {
+      dotEl.classList.toggle("is-offline", !lw.is_live);
+    }
+  }
+
   // 4. Highway Route & Multi-Modal Transit
   document.getElementById("routeDistance").textContent = `${data.route.distance_km} KM`;
   document.getElementById("routeDuration").textContent = `${data.route.driving_time_hours} Hours`;
@@ -919,16 +936,30 @@ async function triggerRecommendationFetch() {
   loading.classList.remove("hidden");
   results.style.opacity = "0.3";
 
+  const numPeople = Math.max(1, Math.min(20, parseInt(document.getElementById("numPeopleInput")?.value || "2")));
+  const expenseType = document.getElementById("expenseTypeSelect")?.value || "comfort";
+  const rawBudget = parseInt(document.getElementById("targetBudgetInput")?.value || "0");
+  const maxBudget = rawBudget > 0 ? rawBudget : null;
+
   const filters = {
     origin: document.getElementById("originSelect").value,
     destination_id: document.getElementById("destinationSelect").value,
     group_type: document.getElementById("groupSelect").value,
+    num_people: numPeople,
+    expense_type: expenseType,
+    max_budget: maxBudget,
     diet_preference: document.getElementById("dietSelect").value,
     transport_mode: document.getElementById("transportSelect").value,
     duration_days: parseInt(document.getElementById("durationSlider").value),
     budget_tier: state.currentPackageId,
     season: state.currentSeason
   };
+
+  const groupBadge = document.getElementById("liveGroupBadge");
+  if (groupBadge) {
+    const expLabel = expenseType.replace("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+    groupBadge.textContent = `${numPeople} ${numPeople === 1 ? "Traveler" : "Travelers"} • ${expLabel}`;
+  }
 
   try {
     const data = await API.fetchRecommendations(filters);
@@ -1191,12 +1222,12 @@ function setupEventListeners() {
             try {
               const lat = pos.coords.latitude;
               const lon = pos.coords.longitude;
-              const month = parseInt(document.getElementById("simMonthSelect").value || 7);
-              const hour = parseInt(document.getElementById("simHourSelect").value || 12);
-
-              const pred = await API.predictPointWeather(lat, lon, 150.0, month, hour, 0);
-              document.getElementById("userLiveTempInput").value = pred.temperature_c;
-              detectBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${pred.temperature_c}°C Detected`;
+              const liveResp = await fetch(`/api/live-weather?lat=${lat}&lon=${lon}&label=Your%20Location`);
+              const liveData = await liveResp.json();
+              const detectedTemp = liveData && typeof liveData.temperature_c === "number" ? liveData.temperature_c : 28;
+              document.getElementById("userLiveTempInput").value = detectedTemp;
+              const tag = liveData && liveData.is_live ? "Live" : "Est.";
+              detectBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${detectedTemp}°C (${tag})`;
               reloadSimulator();
             } catch (e) {
               detectBtn.innerHTML = `<i class="fa-solid fa-location-crosshairs"></i> Detect My Location`;
@@ -1250,7 +1281,46 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCorridorBadges(destinations);
   renderDestinationDropdown(destinations);
 
+  // 12. Travelers Stepper & Expense Type Listeners
+  const peopleInput = document.getElementById("numPeopleInput");
+  const minusBtn = document.getElementById("peopleMinusBtn");
+  const plusBtn = document.getElementById("peoplePlusBtn");
+  if (peopleInput && minusBtn && plusBtn) {
+    minusBtn.addEventListener("click", () => {
+      const val = Math.max(1, parseInt(peopleInput.value || "2") - 1);
+      peopleInput.value = val;
+      triggerRecommendationFetch();
+    });
+    plusBtn.addEventListener("click", () => {
+      const val = Math.min(20, parseInt(peopleInput.value || "2") + 1);
+      peopleInput.value = val;
+      triggerRecommendationFetch();
+    });
+    peopleInput.addEventListener("change", () => triggerRecommendationFetch());
+  }
+
+  const expenseSelect = document.getElementById("expenseTypeSelect");
+  if (expenseSelect) {
+    expenseSelect.addEventListener("change", () => triggerRecommendationFetch());
+  }
+
   // Initial recommendation fetch
   triggerRecommendationFetch();
+
+  // Start Live IST Clock
+  const clockEl = document.getElementById("liveIstClock");
+  if (clockEl) {
+    const updateClock = () => {
+      clockEl.textContent = new Date().toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour12: true,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }) + " IST";
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+  }
 });
 

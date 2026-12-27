@@ -2301,23 +2301,192 @@ body {
   }
 }
 
+/* Live Telemetry Strip (Real-Time Open-Meteo & IST Clock) */
+.live-telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.25rem;
+  background: rgba(12, 18, 28, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+
+.telemetry-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.telemetry-item i {
+  color: var(--accent-amber);
+}
+
+.telemetry-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.telemetry-val {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.telemetry-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: livePulse 2s infinite;
+  display: inline-block;
+}
+
+.live-dot.is-offline {
+  background: #f59e0b;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Travelers Stepper Control */
+.stepper-control {
+  display: flex;
+  align-items: center;
+  background: rgba(10, 15, 22, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.stepper-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-amber);
+  width: 38px;
+  height: 40px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.stepper-btn:hover {
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.stepper-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  outline: none;
+  height: 40px;
+}
+
 /* Responsive adjustments */
+@media (max-width: 1024px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .packages-grid {
+    grid-template-columns: 1fr;
+  }
+  .telemetry-divider {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .season-hud {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .season-pill-group {
+    flex-wrap: wrap;
   }
   .hero-headline {
     font-size: 2.2rem;
   }
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+  .generate-btn {
+    width: 100%;
+    justify-content: center;
+  }
   .dest-banner-media {
     height: 240px;
+  }
+  .module-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
   .itinerary-actions {
     width: 100%;
     margin-top: 0.75rem;
+    flex-wrap: wrap;
   }
-  .filter-dashboard {
+  .filter-dashboard,
+  .module-card {
     padding: 1.25rem;
+  }
+  .simulator-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hud-gauges-grid {
+    grid-template-columns: 1fr;
+  }
+  .live-telemetry-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-headline {
+    font-size: 1.75rem;
+  }
+  .brand-title {
+    font-size: 1.25rem;
+  }
+  .cost-bars-grid {
+    grid-template-columns: 1fr;
   }
 }

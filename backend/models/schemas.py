@@ -7,9 +7,11 @@ class FilterRequest(BaseModel):
     region: Optional[str] = Field(default="All", description="Indian region/category: Himalayas, Rajasthan, Coastal, South, Sacred, NorthEast")
     travel_style: Optional[str] = Field(default="all", description="Style: adventure, heritage, laid_back, spiritual, nature")
     group_type: str = Field(default="couple", description="solo, couple, family_elders, friends")
+    num_people: int = Field(default=2, ge=1, le=20, description="Exact number of travelers")
+    expense_type: str = Field(default="comfort", description="shoestring, budget, moderate, comfort, luxury, ultra_luxury")
     budget_tier: str = Field(default="comfort", description="backpacker, comfort, luxury")
     min_budget: Optional[int] = Field(default=None, description="Min budget in INR")
-    max_budget: Optional[int] = Field(default=None, description="Max budget in INR")
+    max_budget: Optional[int] = Field(default=None, description="Max budget in INR (target group budget)")
     season: str = Field(default="monsoon", description="monsoon, winter, autumn, summer")
     diet_preference: str = Field(default="all", description="pure_veg, jain, non_veg_local, street_food")
     transport_mode: str = Field(default="road", description="road, train_vande_bharat, flight")
@@ -120,6 +122,10 @@ class RecommendationResponse(BaseModel):
     route: RouteDetail
     packages: List[PackageTier]
     active_package_id: str
+    num_people: int = 2
+    expense_type: str = "comfort"
+    target_budget_inr: Optional[int] = None
+    live_weather: Optional[Dict[str, Any]] = None
     itinerary: List[DayPlan]
     hotels_and_stays: List[StayRecommendation]
     curated_food_spots: List[Pitstop]

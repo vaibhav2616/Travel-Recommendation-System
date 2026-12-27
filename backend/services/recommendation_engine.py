@@ -62,19 +62,21 @@ class RecommendationEngine:
         dest: Dict[str, Any],
         duration_days: int,
         group_type: str,
-        transport_mode: str
+        transport_mode: str,
+        num_people: Optional[int] = None,
+        expense_type: str = "comfort"
     ) -> List[PackageTier]:
         """
         Calculates 3 tiered packages (Backpacker, Comfort, Royal Luxury) in INR (₹).
+        Uses explicit num_people if supplied by the traveler.
         """
-        # Multipliers based on group size
         group_size_map = {
             "solo": 1,
             "couple": 2,
             "family_elders": 4,
             "friends": 4
         }
-        people_count = group_size_map.get(group_type, 2)
+        people_count = num_people if (num_people and num_people >= 1) else group_size_map.get(group_type, 2)
         dist_km = dest.get("distance_km", 400)
 
         # 1. BACKPACKER TIER
@@ -344,18 +346,33 @@ class RecommendationEngine:
         dest_id = destination["id"]
         origin = req.origin if req.origin and req.origin.strip() else destination.get("default_origin", "Delhi")
 
-        # 1. Weather
+        # 1. Weather (seasonal + live real-time Open-Meteo)
         weather = WeatherService.get_weather_for_destination(dest_id, req.season)
+        live_weather = WeatherService.get_live_weather_for_destination(dest_id)
 
         # 2. Route & Pitstops
         route = RouteService.calculate_route(dest_id, origin)
 
-        # 3. Packages
+        # 3. Packages (using exact num_people and expense_type)
+        expense_to_tier = {
+            "shoestring": "backpacker",
+            "budget": "backpacker",
+            "moderate": "comfort",
+            "comfort": "comfort",
+            "luxury": "luxury",
+            "ultra_luxury": "luxury",
+        }
         packages = RecommendationEngine.compute_packages(
-            destination, req.duration_days, req.group_type, req.transport_mode
+            destination,
+            req.duration_days,
+            req.group_type,
+            req.transport_mode,
+            num_people=req.num_people,
+            expense_type=req.expense_type
         )
-        # Mark user's budget tier as active
-        active_tier_id = req.budget_tier.lower() if req.budget_tier.lower() in ["backpacker", "comfort", "luxury"] else "comfort"
+        # Mark user's expense_type / budget tier as active
+        requested_tier = expense_to_tier.get(req.expense_type.lower(), req.budget_tier.lower())
+        active_tier_id = requested_tier if requested_tier in ["backpacker", "comfort", "luxury"] else "comfort"
         for pkg in packages:
             pkg.is_recommended = (pkg.id == active_tier_id)
 
@@ -420,6 +437,10 @@ class RecommendationEngine:
             route=route,
             packages=packages,
             active_package_id=active_tier_id,
+            num_people=req.num_people,
+            expense_type=req.expense_type,
+            target_budget_inr=req.max_budget,
+            live_weather=live_weather,
             itinerary=itinerary,
             hotels_and_stays=stays,
             curated_food_spots=curated_food,

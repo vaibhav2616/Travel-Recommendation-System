@@ -44,6 +44,19 @@ def get_recommendations(
 def get_weather(dest_id: str, season: str = Query("monsoon")):
     return WeatherService.get_weather_for_destination(dest_id, season)
 
+@router.get("/live-weather")
+def get_live_weather(
+    dest_id: Optional[str] = Query(None, description="Destination ID for live weather"),
+    lat: Optional[float] = Query(None, description="Custom latitude"),
+    lon: Optional[float] = Query(None, description="Custom longitude"),
+    label: str = Query("Your Location", description="Display label for custom coordinates")
+):
+    if lat is not None and lon is not None:
+        return WeatherService.get_live_weather_by_coords(lat, lon, label=label)
+    if dest_id:
+        return WeatherService.get_live_weather_for_destination(dest_id)
+    return WeatherService.get_live_weather_for_destination("delhi-manali")
+
 @router.post("/routes/calculate", response_model=RouteDetail)
 def calculate_route(dest_id: str = Query(...), origin: Optional[str] = Query(None)):
     return RouteService.calculate_route(dest_id, origin)
